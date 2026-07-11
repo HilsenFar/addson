@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AddSon — Læg seje ting i dine spil!</title>
+<meta name="description" content="AddSon er et gratis program til Windows, der hjælper dig med at lægge mods og pakker ind i dine spil. Nemt, sikkert og helt uden installation.">
+<link rel="icon" href="./favicon.ico">
+<style>
+  :root{
+    --bg:#0e1230;
+    --bg2:#171c44;
+    --card:#1e2452;
+    --ink:#f4f6ff;
+    --soft:#aeb6e8;
+    --sun:#ffd54d;
+    --mint:#5fe0a0;
+    --sky:#5bd0f0;
+    --pink:#ff7bb0;
+    --purple:#b69cff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(91,208,240,.22), transparent 60%),
+      radial-gradient(800px 500px at -10% 25%, rgba(182,156,255,.20), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(95,224,160,.16), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  /* floating deco shapes */
+  .deco{position:fixed;border-radius:30%;opacity:.10;pointer-events:none;z-index:0;
+    animation:floaty 9s ease-in-out infinite}
+  .deco.d1{width:120px;height:120px;background:var(--sun);top:12%;left:-40px;transform:rotate(15deg)}
+  .deco.d2{width:90px;height:90px;background:var(--pink);top:55%;right:-30px;animation-delay:3s}
+  .deco.d3{width:70px;height:70px;background:var(--mint);top:80%;left:6%;animation-delay:5s}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(10deg)}50%{transform:translateY(-22px) rotate(-6deg)}}
+  @media (prefers-reduced-motion: reduce){.deco{animation:none}}
+
+  header{position:relative;z-index:1;text-align:center;padding:52px 0 20px}
+  header img.logo{max-width:min(420px,82vw);height:auto;filter:drop-shadow(0 10px 30px rgba(91,208,240,.35))}
+  .tagline{font-size:1.5rem;font-weight:700;margin-top:18px;color:var(--sun)}
+  .sub{font-size:1.1rem;color:var(--soft);max-width:600px;margin:10px auto 0}
+
+  .btn-dl{
+    display:inline-block;margin-top:30px;padding:20px 44px;border-radius:60px;
+    background:linear-gradient(135deg,var(--mint),var(--sky));
+    color:#082018;font-size:1.45rem;font-weight:800;text-decoration:none;
+    box-shadow:0 12px 34px rgba(95,224,160,.4);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-dl:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 18px 44px rgba(95,224,160,.55)}
+  .btn-dl small{display:block;font-size:.85rem;font-weight:600;opacity:.75;margin-top:2px}
+  .free-note{margin-top:12px;color:var(--soft);font-size:.95rem}
+
+  section{position:relative;z-index:1;padding:34px 0}
+  h2{font-size:1.7rem;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  h2 .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
+
+  .card{
+    background:var(--card);border-radius:26px;padding:26px 28px;
+    box-shadow:0 8px 26px rgba(0,0,0,.3);
+    border:1px solid rgba(255,255,255,.07);
+  }
+  .card p{color:var(--ink)}
+  .card p + p{margin-top:10px}
+
+  .games{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+  .chip{
+    padding:12px 20px;border-radius:50px;font-weight:700;font-size:1.05rem;
+    color:#0b1030;box-shadow:0 6px 16px rgba(0,0,0,.25);
+    transition:transform .12s ease;
+  }
+  .chip:hover{transform:translateY(-3px) rotate(-1deg)}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .step{background:var(--card);border-radius:22px;padding:22px;border:1px solid rgba(255,255,255,.07);
+    box-shadow:0 8px 26px rgba(0,0,0,.3);text-align:center}
+  .step .num{
+    width:52px;height:52px;border-radius:50%;margin:0 auto 12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.5rem;font-weight:900;color:#0b1030;
+  }
+  .step h3{font-size:1.15rem;margin-bottom:6px}
+  .step p{color:var(--soft);font-size:.98rem}
+  .step kbd{
+    background:#0b1030;border-radius:8px;padding:2px 8px;font-family:inherit;
+    font-weight:700;color:var(--sun);border:1px solid rgba(255,255,255,.15)
+  }
+
+  .game-teaser{
+    display:flex;flex-wrap:wrap;align-items:center;gap:22px;
+    background:linear-gradient(135deg,rgba(182,156,255,.25),rgba(255,123,176,.18)),var(--card);
+  }
+  .game-teaser .txt{flex:1 1 280px}
+  .btn-play{
+    display:inline-block;margin-top:14px;padding:14px 30px;border-radius:50px;
+    background:linear-gradient(135deg,var(--purple),var(--pink));
+    color:#1b0a20;font-size:1.15rem;font-weight:800;text-decoration:none;
+    box-shadow:0 10px 26px rgba(255,123,176,.35);
+    transition:transform .15s ease;
+  }
+  .btn-play:hover{transform:translateY(-3px) scale(1.03)}
+  .badge{max-width:150px;height:auto;border-radius:20px;flex:0 0 auto;
+    filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+
+  .safety{border:2px solid var(--mint)}
+  .safety ul{list-style:none;margin-top:10px}
+  .safety li{padding:8px 0 8px 38px;position:relative;font-size:1.05rem}
+  .safety li::before{
+    content:"✔";position:absolute;left:4px;top:6px;
+    width:26px;height:26px;border-radius:50%;background:var(--mint);color:#082018;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;
+  }
+
+  footer{position:relative;z-index:1;text-align:center;padding:40px 20px 50px;color:var(--soft);font-size:.92rem}
+  footer a{color:var(--sky)}
+
+  @media (max-width:520px){
+    .tagline{font-size:1.25rem}
+    .btn-dl{font-size:1.2rem;padding:16px 32px}
+    h2{font-size:1.45rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="deco d1"></div>
+<div class="deco d2"></div>
+<div class="deco d3"></div>
+
+<header class="wrap">
+  <img class="logo" src="./assets/addson_logo.png" alt="AddSon logo">
+  <p class="tagline">Læg seje ting i dine spil!</p>
+  <p class="sub">AddSon er et program til Windows, der hjælper dig med at putte mods ind i dine spil
+     — nye ting, nye farver og nye udseender. Det er nemt, og det er lavet til børn.</p>
+  <a class="btn-dl" href="./AddSon-portable.zip" download>
+    ⬇ Hent AddSon
+    <small>Gratis · zip-fil · kun 0,3 MB</small>
+  </a>
+  <p class="free-note">Virker på Windows 11 — intet skal installeres.</p>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span class="dot" style="background:var(--sky)"></span>Hvad er AddSon?</h2>
+    <div class="card">
+      <p>Et <strong>mod</strong> er en ekstra ting til et spil, som andre mennesker har lavet —
+         for eksempel en ny bygning, et nyt dyr eller nye farver på blokkene.</p>
+      <p>AddSon finder selv den hemmelige mappe, hvor dit spil gemmer mods, og lægger
+         mod-filen det rigtige sted. Du skal bare trykke på én knap: <strong>"Add a mod"</strong>.</p>
+      <p>I Minecraft kan du endda <strong>bygge din helt egen pakke</strong> — og med
+         <strong>AI Texture Studio</strong> kan du skrive et ønske og få det lavet til en rigtig
+         spil-tekstur!</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--sun)"></span>Spillene AddSon kan hjælpe med</h2>
+    <div class="games">
+      <span class="chip" style="background:#5bd0f0">Minecraft (Bedrock)</span>
+      <span class="chip" style="background:#7ac6ff">Cities: Skylines</span>
+      <span class="chip" style="background:#8ad8ff">Spore</span>
+      <span class="chip" style="background:#b69cff">The Planet Crafter</span>
+      <span class="chip" style="background:#5bc8e8">Subnautica</span>
+      <span class="chip" style="background:#6fe0e0">Subnautica 2</span>
+      <span class="chip" style="background:#5fe0a0">Jurassic World Evolution 2</span>
+      <span class="chip" style="background:#54c98c">Jurassic World Evolution 3</span>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p>AddSon finder selv dine spil — både fra <strong>Steam</strong> og
+         <strong>Game Pass</strong>. Du behøver ikke lede efter mapper.
+         Der er også en indbygget mod-kigger, så du kan finde nye mods
+         sammen med en voksen.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--mint)"></span>Sådan gør du</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="num" style="background:var(--sky)">1</div>
+        <h3>Hent</h3>
+        <p>Tryk på den store knap og hent zip-filen.</p>
+      </div>
+      <div class="step">
+        <div class="num" style="background:var(--sun)">2</div>
+        <h3>Pak ud</h3>
+        <p>Højreklik på filen og vælg <kbd>Udpak alle</kbd>. Så får du en mappe, der hedder AddSon.</p>
+      </div>
+      <div class="step">
+        <div class="num" style="background:var(--mint)">3</div>
+        <h3>Start</h3>
+        <p>Åbn mappen og dobbeltklik på <kbd>Start AddSon</kbd>. Så åbner et venligt vindue!</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p>Du kan også lægge hele AddSon-mappen på et <strong>USB-stik</strong> og tage den med
+         hen til en ven. Den virker på alle Windows 11-computere — uden at installere noget.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--pink)"></span>Keder du dig lige nu?</h2>
+    <div class="card game-teaser">
+      <img class="badge" src="./assets/addson_badge.png" alt="AddSon figur">
+      <div class="txt">
+        <p><strong>Prøv ventetids-spillet!</strong> Det er det lille spil, du kan spille inde i
+           AddSon, mens den arbejder. Du kan spille det lige her i din browser — helt gratis.</p>
+        <a class="btn-play" href="./waitgame/">🎮 Spil ventetids-spillet</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--mint)"></span>Er det sikkert?</h2>
+    <div class="card safety">
+      <ul>
+        <li>AddSon rører <strong>aldrig</strong> dine gemte spil. Dine verdener og din fremgang er helt sikre.</li>
+        <li>Den ændrer <strong>ikke</strong>, hvordan man vinder — den lægger kun ekstra ting ind, mest udseende.</li>
+        <li>Alt foregår på <strong>din egen computer</strong>. Intet bliver installeret, og der laves ingen konto.</li>
+        <li>Mods henter du selv fra sikre steder — gerne <strong>sammen med en voksen</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>AddSon · Lavet med kærlighed til små modders 💙</p>
+  <p style="margin-top:6px">Til de voksne: 100 % portabel, ren PowerShell, ingen installation.
+     Læs <strong>README.txt</strong> i mappen for flere detaljer.</p>
+</footer>
+
+</body>
+</html>
