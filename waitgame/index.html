@@ -4,32 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AddSon Runner - play while you wait</title>
+<link rel="stylesheet" href="../ds.css">
 <style>
-  :root{ --uv:#b06cff; --cy:#5bd0f0; --bg0:#0b0a1f; --bg1:#161335; }
-  html,body{margin:0;height:100%;background:radial-gradient(1200px 600px at 50% -10%,#241a4d,var(--bg0));color:#eaf2ff;font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden}
-  #wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-  canvas{background:linear-gradient(180deg,#100d2b,#1b1640);border:2px solid #6a4bd6;border-radius:14px;
-         box-shadow:0 0 26px rgba(176,108,255,.55),inset 0 0 30px rgba(91,208,240,.10);touch-action:none}
-  #hud{display:flex;gap:26px;font-weight:700;letter-spacing:.5px;filter:drop-shadow(0 0 6px rgba(91,208,240,.7))}
-  #hud .v{color:var(--cy)}
-  #title{font-size:26px;font-weight:800;letter-spacing:2px;
-         background:linear-gradient(90deg,var(--cy),var(--uv));-webkit-background-clip:text;background-clip:text;color:transparent;
-         filter:drop-shadow(0 0 10px rgba(176,108,255,.6))}
-  #tip{font-size:13px;color:#a9b0e0}
-  .sub{opacity:.85}
-  b.k{display:inline-block;border:1px solid #6a4bd6;border-radius:6px;padding:1px 7px;color:#fff;box-shadow:0 0 8px rgba(176,108,255,.5)}
+  /* ═══════════════════════════════════════════════════════════════════════
+     AddSon Runner — surface layer on top of GITATO DS v2.
+     ds.css and icons.svg live one level up, in the AddSon surface folder — this
+     page is the second view of the same surface, not a surface of its own.
+     No .gt-grain / .gt-vignette here: this is a game surface (spec §F).
+     The canvas artwork itself (violet ground, cyan orbs, pink spikes) is drawn
+     in JS and is untouched — only the frame around it is retinted.
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  html,body{margin:0;height:100%;
+    background:radial-gradient(1200px 600px at 50% -10%,
+      color-mix(in srgb, var(--gt-plum) 22%, var(--gt-sub-0)), var(--gt-void));
+    color:var(--gt-ink-1);
+    font-family:var(--gt-font-body);
+    overflow:hidden}
+
+  /* html/body are overflow:hidden (it is a game, not a document), so anything
+     that does not fit inside #wrap is simply unreachable. A centred column that
+     overflows spills out of BOTH ends, so on a phone held sideways — the
+     obvious way to hold a side-scrolling runner — the wordmark was cut in half
+     at the top and the "Press Space to hop" line was cut off at the bottom,
+     with no way to scroll to either. `safe center` centres only while it fits
+     and falls back to start-aligned when it does not; overflow:auto then makes
+     the remainder reachable. The plain `center` above it is the fallback for
+     engines without `safe`. */
+  #wrap{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;justify-content:safe center;
+    overflow:auto;gap:var(--gt-s-3);padding:var(--gt-s-4)}
+
+  /* The wordmark. Was thirteen hard-coded spaces and letter-spacing in px;
+     .gt-logo does it in em and reads correctly to a screen reader. */
+  #title{font-size:var(--gt-t-xl);
+    background:linear-gradient(90deg,var(--gt-sky-ink),var(--gt-plum-ink));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 10px color-mix(in srgb, var(--gt-plum) 55%, transparent))}
+
+  #hud{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gt-s-5);
+    padding:var(--gt-s-2) var(--gt-s-5);
+    font-family:var(--gt-font-ui);font-size:var(--gt-t-sm);font-weight:600;
+    letter-spacing:var(--gt-track-label);text-transform:uppercase;
+    color:var(--gt-ink-3)}
+  #hud .v{color:var(--gt-sig-ink);font-size:var(--gt-t-md);font-weight:700;margin-left:var(--gt-s-1)}
+
+  canvas{
+    max-width:100%;height:auto;
+    background:linear-gradient(180deg,var(--gt-void),var(--gt-sub-1));
+    border:2px solid var(--gt-sig-dk);
+    border-radius:var(--gt-r-3);
+    box-shadow:var(--gt-e-3),var(--gt-bloom);
+    touch-action:none}
+  canvas:focus-visible{outline:none;box-shadow:var(--gt-focus-ring)}
+
+  #tip{font-size:var(--gt-t-base);color:var(--gt-ink-3);text-align:center;
+    max-width:var(--gt-wrap-text);line-height:var(--gt-lh-body)}
+  .sub{color:var(--gt-ink-3)}
+  b.k{display:inline-block;font-family:var(--gt-font-ui);font-weight:700;
+    color:var(--gt-ink-1);background:var(--gt-pl-2);
+    border:1px solid var(--gt-edge-bezel);border-radius:var(--gt-r-1);
+    padding:1px 8px;box-shadow:var(--gt-e-0)}
+
+  /* Short viewport — phone in landscape, the natural grip for this game.
+     Tightens the vertical rhythm so the whole column fits inside the 375px-tall
+     box on its own; the safe-centre/overflow rule above is only the backstop. */
+  @media (max-height:480px){
+    #wrap{gap:var(--gt-s-2);padding:var(--gt-s-2)}
+    #title{font-size:var(--gt-t-lg)}
+    #hud{padding:var(--gt-s-1) var(--gt-s-4);gap:var(--gt-s-4)}
+    #tip{font-size:var(--gt-t-sm)}
+    /* The canvas is sized off the WIDTH, so trimming the padding only made it
+       taller. Cap it against the viewport height instead — width/height stay
+       auto, so the 760x300 intrinsic ratio is preserved either way. dvh keeps
+       mobile browser chrome out of the sum; vh is the fallback. */
+    canvas{max-height:calc(100vh - 150px)}
+    canvas{max-height:calc(100dvh - 150px)}
+  }
+
+  /* Local accent scope: the frame picks up the violet the game already draws.
+     --gt-bloom* is re-derived here because it is declared on :root, where its
+     var(--gt-sig) is substituted against the ROOT signal — a retint further down
+     the tree never reaches it, and the glow came out cyan. */
+  .acc-plum{--gt-sig:var(--gt-plum);--gt-sig-dk:var(--gt-plum-dk);--gt-sig-ink:var(--gt-plum-ink);
+    --gt-bloom-sm:0 0 14px -4px var(--gt-sig);
+    --gt-bloom:0 0 22px -4px var(--gt-sig),0 0 52px -18px var(--gt-sig)}
 </style>
 </head>
-<body>
-<div id="wrap">
-  <div id="title">A D D S O N &nbsp; R U N N E R</div>
-  <div id="hud">
-    <div>SCORE <span class="v" id="score">0</span></div>
-    <div>ORBS <span class="v" id="orbs">0</span></div>
-    <div>BEST <span class="v" id="best">0</span></div>
+<body data-gt="addson">
+<div id="wrap" class="acc-plum">
+  <div id="title" class="gt-logo">AddSon Runner</div>
+  <div id="hud" class="gt-hud">
+    <div>Score <span class="v gt-num" id="score">0</span></div>
+    <div>Orbs <span class="v gt-num" id="orbs">0</span></div>
+    <div>Best <span class="v gt-num" id="best">0</span></div>
   </div>
-  <canvas id="c" width="760" height="300"></canvas>
-  <div id="tip">Press <b class="k">Space</b> / <b class="k">click</b> to hop &nbsp;•&nbsp; collect orbs, dodge spikes &nbsp;•&nbsp; <span class="sub">your best score & orbs are saved automatically</span></div>
+  <canvas id="c" width="760" height="300" tabindex="0"
+          aria-label="AddSon Runner. Press Space or click to hop, collect orbs and dodge spikes."></canvas>
+  <div id="tip">Press <b class="k">Space</b> / <b class="k">click</b> to hop &nbsp;•&nbsp; collect orbs, dodge spikes &nbsp;•&nbsp; <span class="sub">your best score &amp; orbs are saved automatically</span></div>
 </div>
 <script>
 (function(){

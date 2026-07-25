@@ -6,130 +6,212 @@
 <title>AddSon — Put cool stuff in your games!</title>
 <meta name="description" content="AddSon is a free Windows app that helps you put mods and packs into your games. Easy, safe, and nothing to install.">
 <link rel="icon" href="./favicon.ico">
+<link rel="stylesheet" href="ds.css">
 <style>
-  :root{
-    --bg:#0e1230;
-    --bg2:#171c44;
-    --card:#1e2452;
-    --ink:#f4f6ff;
-    --soft:#aeb6e8;
-    --sun:#ffd54d;
-    --mint:#5fe0a0;
-    --sky:#5bd0f0;
-    --pink:#ff7bb0;
-    --purple:#b69cff;
-  }
+  /* ═══════════════════════════════════════════════════════════════════════
+     AddSon landing — surface layer on top of GITATO DS v2.
+     Everything here either reads a v2 token or is genuinely unique to this
+     page. data-gt="addson" already softens the radii (r-2 10px, r-3 16px,
+     r-4 22px, no corner cuts) and the tracking, so the surface can stay
+     kid-friendly while sitting on the shared substrate.
+     ═══════════════════════════════════════════════════════════════════════ */
+
   *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  /* overflow-x on the ROOT, not just on body: the deco blobs are position:fixed
+     and hang past the right edge, so body's overflow never clipped them — the
+     document scrolled sideways on a phone and the centred column sat off-centre. */
+  html{scroll-behavior:smooth;overflow-x:hidden}
+
   body{
-    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    --as-wrap: 960px;                 /* narrower measure than --gt-wrap: this
+                                         page is read by children, not scanned */
+    font-family:var(--gt-font-body);
+    font-size:var(--gt-t-md);
+    line-height:var(--gt-lh-body);
+    color:var(--gt-ink-2);
     background:
-      radial-gradient(900px 500px at 85% -10%, rgba(91,208,240,.22), transparent 60%),
-      radial-gradient(800px 500px at -10% 25%, rgba(182,156,255,.20), transparent 60%),
-      radial-gradient(700px 500px at 50% 110%, rgba(95,224,160,.16), transparent 60%),
-      var(--bg);
-    color:var(--ink);
-    line-height:1.55;
+      radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--gt-sky)    20%, transparent), transparent 60%),
+      radial-gradient(800px 500px at -10% 25%, color-mix(in srgb, var(--gt-violet) 18%, transparent), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, color-mix(in srgb, var(--gt-green)  14%, transparent), transparent 60%),
+      var(--gt-sub-0);
     overflow-x:hidden;
   }
-  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 
-  /* floating deco shapes */
-  .deco{position:fixed;border-radius:30%;opacity:.10;pointer-events:none;z-index:0;
-    animation:floaty 9s ease-in-out infinite}
-  .deco.d1{width:120px;height:120px;background:var(--sun);top:12%;left:-40px;transform:rotate(15deg)}
-  .deco.d2{width:90px;height:90px;background:var(--pink);top:55%;right:-30px;animation-delay:3s}
-  .deco.d3{width:70px;height:70px;background:var(--mint);top:80%;left:6%;animation-delay:5s}
+  /* The film grain has to sit above the content, not under it — the page's own
+     bands are position:relative;z-index:1. */
+  .gt-grain{z-index:2}
+
+  /* External <use> pulls the symbol without the sprite's own stylesheet in some
+     engines. fill/stroke are inherited properties, so setting them on the host
+     <svg> carries into the shadow tree and the icon draws either way. */
+  .gi{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ── Accent scopes ───────────────────────────────────────────────────────
+     Retint --gt-sig locally instead of writing a hex. Everything downstream —
+     dots, step numerals, chips, kbd keys, glows — follows automatically. */
+  .acc-sky   {--gt-sig:var(--gt-sky);   --gt-sig-dk:var(--gt-sky-dk);   --gt-sig-ink:var(--gt-sky-ink)}
+  .acc-cyan  {--gt-sig:var(--gt-cyan);  --gt-sig-dk:var(--gt-cyan-dk);  --gt-sig-ink:var(--gt-cyan-ink)}
+  .acc-teal  {--gt-sig:var(--gt-teal);  --gt-sig-dk:var(--gt-teal-dk);  --gt-sig-ink:var(--gt-teal-ink)}
+  .acc-green {--gt-sig:var(--gt-green); --gt-sig-dk:var(--gt-green-dk); --gt-sig-ink:var(--gt-green-ink)}
+  .acc-violet{--gt-sig:var(--gt-violet);--gt-sig-dk:var(--gt-violet-dk);--gt-sig-ink:var(--gt-violet-ink)}
+  .acc-plum  {--gt-sig:var(--gt-plum);  --gt-sig-dk:var(--gt-plum-dk);  --gt-sig-ink:var(--gt-plum-ink)}
+  .acc-yellow{--gt-sig:var(--gt-yellow);--gt-sig-dk:var(--gt-yellow-dk);--gt-sig-ink:var(--gt-yellow-ink)}
+  .acc-amber {--gt-sig:var(--gt-amber); --gt-sig-dk:var(--gt-amber-dk); --gt-sig-ink:var(--gt-amber-ink)}
+  .acc-pink  {--gt-sig:var(--gt-pink);  --gt-sig-dk:var(--gt-pink-dk);  --gt-sig-ink:var(--gt-pink-ink)}
+
+  /* --gt-bloom* are declared on :root, so their var(--gt-sig) is substituted
+     against the ROOT signal and a retint further down the tree never reaches
+     them — every glow came out cyan. Re-derive them on the same rule that sets
+     --gt-sig and the substitution happens against the local value. */
+  .acc-sky,.acc-cyan,.acc-teal,.acc-green,.acc-violet,.acc-plum,
+  .acc-yellow,.acc-amber,.acc-pink,.btn-dl,.btn-play{
+    --gt-bloom-sm:0 0 14px -4px var(--gt-sig);
+    --gt-bloom:0 0 22px -4px var(--gt-sig),0 0 52px -18px var(--gt-sig);
+    --gt-bloom-lg:0 0 30px -4px var(--gt-sig),0 0 90px -22px var(--gt-sig);
+  }
+
+  .wrap{max-width:var(--as-wrap);margin:0 auto;padding:0 var(--gt-s-5)}
+
+  /* ── Floating deco shapes ────────────────────────────────────────────── */
+  /* Blurred, so on the near-black substrate they read as ambient light rather
+     than as stray dark squares. */
+  .deco{position:fixed;border-radius:30%;opacity:.13;filter:blur(12px);
+    pointer-events:none;z-index:0;
+    animation:floaty 9s var(--gt-ease-soft) infinite}
+  .deco.d1{width:120px;height:120px;background:var(--gt-yellow);top:12%;left:-40px;transform:rotate(15deg)}
+  .deco.d2{width:90px;height:90px;background:var(--gt-pink);top:55%;right:-30px;animation-delay:3s}
+  .deco.d3{width:70px;height:70px;background:var(--gt-green);top:80%;left:6%;animation-delay:5s}
   @keyframes floaty{0%,100%{transform:translateY(0) rotate(10deg)}50%{transform:translateY(-22px) rotate(-6deg)}}
-  @media (prefers-reduced-motion: reduce){.deco{animation:none}}
 
-  header{position:relative;z-index:1;text-align:center;padding:52px 0 20px}
-  header img.logo{max-width:min(420px,82vw);height:auto;filter:drop-shadow(0 10px 30px rgba(91,208,240,.35))}
-  .tagline{font-size:1.5rem;font-weight:700;margin-top:18px;color:var(--sun)}
-  .sub{font-size:1.1rem;color:var(--soft);max-width:600px;margin:10px auto 0}
+  /* ── Header ──────────────────────────────────────────────────────────────
+     header.wrap, not header: .wrap is a class (0,1,0) and used to beat the bare
+     element selector (0,0,1), which zeroed the top padding and pinned the logo
+     to the very top of the viewport — that was the clipping. */
+  header.wrap{position:relative;z-index:1;text-align:center;
+    padding-top:var(--gt-s-9);padding-bottom:var(--gt-s-5)}
+  header img.logo{display:block;margin:0 auto;max-width:min(420px,82vw);height:auto;
+    filter:drop-shadow(0 10px 30px color-mix(in srgb, var(--gt-sky) 38%, transparent))}
 
+  .tagline{font-family:var(--gt-font-ui);font-size:var(--gt-t-xl);font-weight:700;
+    letter-spacing:var(--gt-track-head);line-height:var(--gt-lh-head);
+    margin-top:var(--gt-s-5);color:var(--gt-yellow-ink)}
+  .sub{font-size:var(--gt-t-md);color:var(--gt-ink-2);max-width:600px;margin:var(--gt-s-3) auto 0}
+  .free-note{margin-top:var(--gt-s-3);color:var(--gt-ink-3);font-size:var(--gt-t-base)}
+
+  /* ── The two big friendly buttons: emissive plates, dark stencil text ────
+     .gt-plate carries a corner-cut clip-path. This theme sets --gt-r-cut: 0,
+     so the polygon degenerates to the plain border box — it changes nothing
+     visually but still clips everything drawn OUTSIDE the box: the plate's own
+     bloom, and the :focus-visible ring, which was reduced to four corner ticks.
+     Verified in the browser. No cut corners on this theme, so drop the clip. */
+  .gt-plate{clip-path:none}
   .btn-dl{
-    display:inline-block;margin-top:30px;padding:20px 44px;border-radius:60px;
-    background:linear-gradient(135deg,var(--mint),var(--sky));
-    color:#082018;font-size:1.45rem;font-weight:800;text-decoration:none;
-    box-shadow:0 12px 34px rgba(95,224,160,.4);
-    transition:transform .15s ease, box-shadow .15s ease;
+    --gt-sig:var(--gt-green); --gt-sig-dk:var(--gt-green-dk);
+    background:linear-gradient(135deg,var(--gt-green),var(--gt-sky));
+    margin-top:var(--gt-s-6);padding:18px 38px;
+    font-size:var(--gt-t-xl);text-transform:none;text-decoration:none;
+    border-radius:var(--gt-r-4);text-align:left;
   }
-  .btn-dl:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 18px 44px rgba(95,224,160,.55)}
-  .btn-dl small{display:block;font-size:.85rem;font-weight:600;opacity:.75;margin-top:2px}
-  .free-note{margin-top:12px;color:var(--soft);font-size:.95rem}
+  .btn-dl small{display:block;font-family:var(--gt-font-body);font-size:var(--gt-t-base);
+    font-weight:600;letter-spacing:0;text-transform:none;opacity:.8}
 
-  section{position:relative;z-index:1;padding:34px 0}
-  h2{font-size:1.7rem;margin-bottom:16px;display:flex;align-items:center;gap:10px}
-  h2 .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
-
-  .card{
-    background:var(--card);border-radius:26px;padding:26px 28px;
-    box-shadow:0 8px 26px rgba(0,0,0,.3);
-    border:1px solid rgba(255,255,255,.07);
+  .btn-play{
+    --gt-sig:var(--gt-pink); --gt-sig-dk:var(--gt-pink-dk);
+    background:linear-gradient(135deg,var(--gt-plum),var(--gt-pink));
+    margin-top:var(--gt-s-4);padding:14px 28px;
+    font-size:var(--gt-t-lg);text-transform:none;text-decoration:none;
+    border-radius:var(--gt-r-4);
   }
-  .card p{color:var(--ink)}
-  .card p + p{margin-top:10px}
 
-  .games{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
-  .chip{
-    padding:12px 20px;border-radius:50px;font-weight:700;font-size:1.05rem;
-    color:#0b1030;box-shadow:0 6px 16px rgba(0,0,0,.25);
-    transition:transform .12s ease;
-  }
+  /* ── Sections and headings ───────────────────────────────────────────────
+     Sentence case, not the system's uppercase .gt-h2: the audience is 8 years
+     old. Everything else about the heading is the shared type scale. */
+  section{position:relative;z-index:1;padding:var(--gt-s-7) 0}
+  .gt-h2{display:flex;align-items:center;gap:var(--gt-s-3);
+    font-size:var(--gt-t-xl);text-transform:none;color:var(--gt-ink-1);
+    margin-bottom:var(--gt-s-4)}
+  .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;
+    background:var(--gt-sig);box-shadow:var(--gt-bloom-sm)}
+
+  .card{padding:var(--gt-s-5) var(--gt-s-6);color:var(--gt-ink-2)}
+  .card p + p{margin-top:var(--gt-s-3)}
+  .card strong{color:var(--gt-ink-1);font-weight:700}
+
+  /* ── Game chips ──────────────────────────────────────────────────────────
+     Lit plates. Each series keeps neighbouring hues, so the pairing is carried
+     by more than colour alone. */
+  .games{display:flex;flex-wrap:wrap;gap:var(--gt-s-3);margin-top:var(--gt-s-2)}
+  .chip{padding:10px 18px;font-family:var(--gt-font-ui);font-size:var(--gt-t-md);
+    font-weight:700;letter-spacing:var(--gt-track-btn);text-transform:none;
+    border-radius:var(--gt-r-2);box-shadow:var(--gt-e-1),var(--gt-bloom-sm);
+    transition:transform var(--gt-d-2) var(--gt-ease-snap)}
   .chip:hover{transform:translateY(-3px) rotate(-1deg)}
 
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-  .step{background:var(--card);border-radius:22px;padding:22px;border:1px solid rgba(255,255,255,.07);
-    box-shadow:0 8px 26px rgba(0,0,0,.3);text-align:center}
+  /* ── Steps ───────────────────────────────────────────────────────────────── */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--gt-s-4)}
+  .step{padding:var(--gt-s-5);text-align:center}
   .step .num{
-    width:52px;height:52px;border-radius:50%;margin:0 auto 12px;
+    width:52px;height:52px;border-radius:50%;margin:0 auto var(--gt-s-3);
     display:flex;align-items:center;justify-content:center;
-    font-size:1.5rem;font-weight:900;color:#0b1030;
+    font-family:var(--gt-font-ui);font-size:var(--gt-t-xl);font-weight:700;
+    color:var(--gt-ink-on-lit);background:var(--gt-sig);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 1px var(--gt-sig-dk),var(--gt-bloom-sm);
   }
-  .step h3{font-size:1.15rem;margin-bottom:6px}
-  .step p{color:var(--soft);font-size:.98rem}
-  .step kbd{
-    background:#0b1030;border-radius:8px;padding:2px 8px;font-family:inherit;
-    font-weight:700;color:var(--sun);border:1px solid rgba(255,255,255,.15)
-  }
+  .step h3{font-family:var(--gt-font-ui);font-size:var(--gt-t-md);font-weight:700;
+    letter-spacing:var(--gt-track-head);color:var(--gt-ink-1);margin-bottom:var(--gt-s-1)}
+  .step p{color:var(--gt-ink-2);font-size:var(--gt-t-base)}
+  .step kbd{font-family:var(--gt-font-ui);font-weight:700;font-size:.95em;
+    color:var(--gt-sig-ink);background:var(--gt-void);
+    border:1px solid var(--gt-edge-bezel);border-radius:var(--gt-r-1);padding:2px 8px}
 
-  .game-teaser{
-    display:flex;flex-wrap:wrap;align-items:center;gap:22px;
-    background:linear-gradient(135deg,rgba(182,156,255,.25),rgba(255,123,176,.18)),var(--card);
+  /* ── Waiting-game teaser ─────────────────────────────────────────────────── */
+  .game-teaser{display:flex;flex-wrap:wrap;align-items:center;gap:var(--gt-s-5);
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--gt-plum) 24%, transparent),
+                              color-mix(in srgb, var(--gt-pink) 16%, transparent)),
+      linear-gradient(180deg, var(--gt-pl-1), var(--gt-sub-1));
   }
   .game-teaser .txt{flex:1 1 280px}
-  .btn-play{
-    display:inline-block;margin-top:14px;padding:14px 30px;border-radius:50px;
-    background:linear-gradient(135deg,var(--purple),var(--pink));
-    color:#1b0a20;font-size:1.15rem;font-weight:800;text-decoration:none;
-    box-shadow:0 10px 26px rgba(255,123,176,.35);
-    transition:transform .15s ease;
-  }
-  .btn-play:hover{transform:translateY(-3px) scale(1.03)}
-  .badge{max-width:150px;height:auto;border-radius:20px;flex:0 0 auto;
-    filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+  .badge{max-width:150px;height:auto;border-radius:var(--gt-r-4);flex:0 0 auto;
+    filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}
 
-  .safety{border:2px solid var(--mint)}
-  .safety ul{list-style:none;margin-top:10px}
-  .safety li{padding:8px 0 8px 38px;position:relative;font-size:1.05rem}
-  .safety li::before{
-    content:"✔";position:absolute;left:4px;top:6px;
-    width:26px;height:26px;border-radius:50%;background:var(--mint);color:#082018;
-    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;
-  }
+  /* ── Safety list ─────────────────────────────────────────────────────────── */
+  .safety{border:2px solid var(--gt-green)}
+  .safety ul{list-style:none;display:grid;gap:var(--gt-s-2);margin-top:var(--gt-s-3)}
+  .safety li{display:flex;align-items:flex-start;gap:var(--gt-s-3);font-size:var(--gt-t-base)}
+  .safety .tick{color:var(--gt-green);width:1.5em;height:1.5em;margin-top:.18em}
 
-  footer{position:relative;z-index:1;text-align:center;padding:40px 20px 50px;color:var(--soft);font-size:.92rem}
-  footer a{color:var(--sky)}
+  /* ── Footer ──────────────────────────────────────────────────────────────── */
+  footer{position:relative;z-index:1;text-align:center;
+    padding:var(--gt-s-7) var(--gt-s-5) var(--gt-s-8);
+    color:var(--gt-ink-3);font-size:var(--gt-t-base)}
+  footer a{color:var(--gt-sig-ink)}
+  footer .heart{color:var(--gt-pink);vertical-align:-.22em}
+
+  /* ── Focus. The plates carry ds.css's own ring; plain links get this. ──────
+     :not(.gt-plate) is load-bearing. `a:focus-visible` is (0,1,1) and beats
+     `.btn-dl`/`.btn-play` (0,1,0), so without it the border-radius below won
+     on focus and the two big buttons snapped from --gt-r-4 (22px) to --gt-r-2
+     (10px) the moment they were tabbed to — the button visibly changed shape.
+     Measured: r=22px at rest, r=10px on :focus-visible. */
+  a:focus-visible:not(.gt-plate){outline:none;box-shadow:var(--gt-focus-ring);border-radius:var(--gt-r-2)}
 
   @media (max-width:520px){
-    .tagline{font-size:1.25rem}
-    .btn-dl{font-size:1.2rem;padding:16px 32px}
-    h2{font-size:1.45rem}
+    .tagline{font-size:var(--gt-t-lg)}
+    .btn-dl{font-size:var(--gt-t-lg);padding:16px 28px}
+    .gt-h2{font-size:var(--gt-t-lg)}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .deco{animation:none}
+    .chip:hover{transform:none}
   }
 </style>
 </head>
-<body>
+<body data-gt="addson">
+
+<div class="gt-vignette"></div>
+<div class="gt-grain"></div>
 
 <div class="deco d1"></div>
 <div class="deco d2"></div>
@@ -140,18 +222,20 @@
   <p class="tagline">Put cool stuff in your games!</p>
   <p class="sub">AddSon is a Windows app that helps you put mods into your games
      — new things, new colors and new looks. It's easy, and it's made for kids.</p>
-  <a class="btn-dl" href="./AddSon-portable.zip" download>
-    ⬇ Get AddSon
-    <small>Free · zip file · only 0.3 MB</small>
+  <a class="btn-dl gt-plate" href="./AddSon-portable.zip" download>
+    <svg class="gi gi--lg" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-download"></use></svg>
+    <span>Get AddSon
+      <small>Free · zip file · only 0.3 MB</small>
+    </span>
   </a>
   <p class="free-note">Works on Windows 11 — nothing to install.</p>
 </header>
 
 <main class="wrap">
 
-  <section>
-    <h2><span class="dot" style="background:var(--sky)"></span>What is AddSon?</h2>
-    <div class="card">
+  <section class="acc-sky">
+    <h2 class="gt-h2"><span class="dot"></span>What is AddSon?</h2>
+    <div class="card gt-panel">
       <p>A <strong>mod</strong> is an extra thing for a game that other people have made —
          for example a new building, a new animal or new colors for the blocks.</p>
       <p>AddSon finds the secret folder where your game keeps its mods, and puts
@@ -162,19 +246,19 @@
     </div>
   </section>
 
-  <section>
-    <h2><span class="dot" style="background:var(--sun)"></span>Games AddSon can help with</h2>
+  <section class="acc-yellow">
+    <h2 class="gt-h2"><span class="dot"></span>Games AddSon can help with</h2>
     <div class="games">
-      <span class="chip" style="background:#5bd0f0">Minecraft (Bedrock)</span>
-      <span class="chip" style="background:#7ac6ff">Cities: Skylines</span>
-      <span class="chip" style="background:#8ad8ff">Spore</span>
-      <span class="chip" style="background:#b69cff">The Planet Crafter</span>
-      <span class="chip" style="background:#5bc8e8">Subnautica</span>
-      <span class="chip" style="background:#6fe0e0">Subnautica 2</span>
-      <span class="chip" style="background:#5fe0a0">Jurassic World Evolution 2</span>
-      <span class="chip" style="background:#54c98c">Jurassic World Evolution 3</span>
+      <span class="chip gt-chip gt-chip--lit acc-green">Minecraft (Bedrock)</span>
+      <span class="chip gt-chip gt-chip--lit acc-sky">Cities: Skylines</span>
+      <span class="chip gt-chip gt-chip--lit acc-plum">Spore</span>
+      <span class="chip gt-chip gt-chip--lit acc-violet">The Planet Crafter</span>
+      <span class="chip gt-chip gt-chip--lit acc-cyan">Subnautica</span>
+      <span class="chip gt-chip gt-chip--lit acc-teal">Subnautica 2</span>
+      <span class="chip gt-chip gt-chip--lit acc-yellow">Jurassic World Evolution 2</span>
+      <span class="chip gt-chip gt-chip--lit acc-amber">Jurassic World Evolution 3</span>
     </div>
-    <div class="card" style="margin-top:16px">
+    <div class="card gt-panel" style="margin-top:var(--gt-s-4)">
       <p>AddSon finds your games all by itself — both from <strong>Steam</strong> and
          <strong>Game Pass</strong>. You don't have to hunt for folders.
          There's also a built-in mod browser, so you can look for new mods
@@ -182,60 +266,77 @@
     </div>
   </section>
 
-  <section>
-    <h2><span class="dot" style="background:var(--mint)"></span>How to use it</h2>
+  <section class="acc-green">
+    <h2 class="gt-h2"><span class="dot"></span>How to use it</h2>
     <div class="steps">
-      <div class="step">
-        <div class="num" style="background:var(--sky)">1</div>
+      <div class="step gt-panel acc-sky">
+        <div class="num">1</div>
         <h3>Download</h3>
         <p>Press the big button and download the zip file.</p>
       </div>
-      <div class="step">
-        <div class="num" style="background:var(--sun)">2</div>
+      <div class="step gt-panel acc-yellow">
+        <div class="num">2</div>
         <h3>Unzip</h3>
         <p>Right-click the file and choose <kbd>Extract All</kbd>. You'll get a folder called AddSon.</p>
       </div>
-      <div class="step">
-        <div class="num" style="background:var(--mint)">3</div>
+      <div class="step gt-panel acc-green">
+        <div class="num">3</div>
         <h3>Start</h3>
         <p>Open the folder and double-click <kbd>Start AddSon</kbd>. A friendly window opens!</p>
       </div>
     </div>
-    <div class="card" style="margin-top:16px">
+    <div class="card gt-panel" style="margin-top:var(--gt-s-4)">
       <p>You can also put the whole AddSon folder on a <strong>USB stick</strong> and bring it
          to a friend's house. It works on every Windows 11 computer — without installing anything.</p>
     </div>
   </section>
 
-  <section>
-    <h2><span class="dot" style="background:var(--pink)"></span>Bored right now?</h2>
-    <div class="card game-teaser">
+  <section class="acc-pink">
+    <h2 class="gt-h2"><span class="dot"></span>Bored right now?</h2>
+    <div class="card gt-panel game-teaser">
       <img class="badge" src="./assets/addson_badge.png" alt="AddSon character">
       <div class="txt">
         <p><strong>Try the waiting game!</strong> It's the little game you can play inside
            AddSon while it works. You can play it right here in your browser — completely free.</p>
-        <a class="btn-play" href="./waitgame/">🎮 Play the waiting game</a>
+        <a class="btn-play gt-plate" href="./waitgame/">
+          <svg class="gi gi--lg" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-gamepad"></use></svg>
+          Play the waiting game
+        </a>
       </div>
     </div>
   </section>
 
-  <section>
-    <h2><span class="dot" style="background:var(--mint)"></span>Is it safe?</h2>
-    <div class="card safety">
+  <section class="acc-green">
+    <h2 class="gt-h2"><span class="dot"></span>Is it safe?</h2>
+    <div class="card gt-panel safety">
       <ul>
-        <li>AddSon <strong>never</strong> touches your saved games. Your worlds and your progress are completely safe.</li>
-        <li>It does <strong>not</strong> change how you win — it only adds extra things, mostly looks.</li>
-        <li>Everything happens on <strong>your own computer</strong>. Nothing gets installed, and no account is made.</li>
-        <li>You download mods yourself from safe places — preferably <strong>together with a grown-up</strong>.</li>
+        <li>
+          <svg class="gi tick" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-check-circle"></use></svg>
+          <span>AddSon <strong>never</strong> touches your saved games. Your worlds and your progress are completely safe.</span>
+        </li>
+        <li>
+          <svg class="gi tick" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-check-circle"></use></svg>
+          <span>It does <strong>not</strong> change how you win — it only adds extra things, mostly looks.</span>
+        </li>
+        <li>
+          <svg class="gi tick" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-check-circle"></use></svg>
+          <span>Everything happens on <strong>your own computer</strong>. Nothing gets installed, and no account is made.</span>
+        </li>
+        <li>
+          <svg class="gi tick" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-check-circle"></use></svg>
+          <span>You download mods yourself from safe places — preferably <strong>together with a grown-up</strong>.</span>
+        </li>
       </ul>
     </div>
   </section>
 
 </main>
 
-<footer>
-  <p>AddSon · Made with love for little modders 💙</p>
-  <p style="margin-top:6px">For the grown-ups: 100% portable, pure PowerShell, no installation.
+<footer class="acc-sky">
+  <p>AddSon · Made with love for little modders
+     <svg class="gi heart" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-heart"></use></svg>
+  </p>
+  <p style="margin-top:var(--gt-s-2)">For the grown-ups: 100% portable, pure PowerShell, no installation.
      Read <strong>README.txt</strong> inside the folder for details.</p>
 </footer>
 
