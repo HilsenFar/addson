@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AddSon Runner - play while you wait</title>
+<meta name="description" content="AddSon Runner - a tiny hop-and-dodge game to play while AddSon works.">
+<link rel="icon" href="../favicon.ico">
 <link rel="stylesheet" href="../ds.css">
 <style>
   /* ═══════════════════════════════════════════════════════════════════════
@@ -66,6 +68,18 @@
     border:1px solid var(--gt-edge-bezel);border-radius:var(--gt-r-1);
     padding:1px 8px;box-shadow:var(--gt-e-0)}
 
+  /* Pause menu. Esc (or the Android back button) pauses; a second press quits.
+     Sits over the whole viewport, so the canvas keeps its own layout. */
+  #pause{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:var(--gt-s-4);
+    padding:var(--gt-s-4);text-align:center;
+    background:color-mix(in srgb, var(--gt-void) 72%, transparent)}
+  #pause[hidden]{display:none}
+  #pause .pt{font-family:var(--gt-font-ui);font-size:var(--gt-t-xl);font-weight:700;
+    letter-spacing:var(--gt-track-head);text-transform:uppercase;color:var(--gt-ink-1)}
+  #pause .pk{font-size:var(--gt-t-base);color:var(--gt-ink-3);line-height:var(--gt-lh-body)}
+  #pause .pb{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gt-s-3)}
+
   /* Short viewport — phone in landscape, the natural grip for this game.
      Tightens the vertical rhythm so the whole column fits inside the 375px-tall
      box on its own; the safe-centre/overflow rule above is only the backstop. */
@@ -101,7 +115,16 @@
   </div>
   <canvas id="c" width="760" height="300" tabindex="0"
           aria-label="AddSon Runner. Press Space or click to hop, collect orbs and dodge spikes."></canvas>
-  <div id="tip">Press <b class="k">Space</b> / <b class="k">click</b> to hop &nbsp;•&nbsp; collect orbs, dodge spikes &nbsp;•&nbsp; <span class="sub">your best score &amp; orbs are saved automatically</span></div>
+  <div id="tip">Press <b class="k">Space</b> / <b class="k">click</b> to hop &nbsp;•&nbsp; <b class="k">Esc</b> to pause &nbsp;•&nbsp; collect orbs, dodge spikes &nbsp;•&nbsp; <span class="sub">your best score &amp; orbs are saved automatically</span></div>
+</div>
+<div id="pause" class="acc-plum" role="dialog" aria-label="Paused" hidden>
+  <div class="pt">Paused</div>
+  <div class="pk"><b class="k">Space</b> resume &nbsp;•&nbsp; <b class="k">R</b> restart &nbsp;•&nbsp; <b class="k">Esc</b> quit</div>
+  <div class="pb">
+    <button type="button" class="gt-btn" id="p-resume">Resume</button>
+    <button type="button" class="gt-btn" id="p-restart">Restart</button>
+    <button type="button" class="gt-btn" id="p-quit">Quit</button>
+  </div>
 </div>
 <script>
 (function(){
@@ -121,8 +144,33 @@
   for(var i=0;i<46;i++){ stars.push({x:Math.random()*W,y:Math.random()*H*0.7,r:Math.random()*1.6+0.3,s:Math.random()*0.4+0.1}); }
 
   function reset(){ obstacles=[];orbs=[];score=0;sessionOrbs=0;speed=5.2;alive=true;player.y=ground-30;player.vy=0;player.onground=true;t=0; }
-  function hop(){ if(!alive){ reset(); return; } if(player.onground){ player.vy=jump; player.onground=false; } }
-  window.addEventListener('keydown',function(e){ if(e.code==='Space'||e.key===' '){ e.preventDefault(); hop(); } });
+  function hop(){ if(paused)return; if(!alive){ reset(); return; } if(player.onground){ player.vy=jump; player.onground=false; } }
+
+  // Pause menu. Esc pauses; while paused Space resumes, R restarts, Esc quits.
+  // Android back button: first press pauses, second press quits (popstate).
+  // QUIT_URL is where "quit" goes; null = nothing to go to (opened as a file).
+  var QUIT_URL='../';
+  var paused=false, menu=document.getElementById('pause');
+  function setPaused(p){ paused=p; menu.hidden=!p; if(p){ document.getElementById('p-resume').focus(); } else { cv.focus(); } }
+  function restart(){ reset(); setPaused(false); }
+  function quit(){ if(QUIT_URL){ location.href=QUIT_URL; } }
+  window.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ e.preventDefault(); if(paused){ quit(); } else { setPaused(true); } return; }
+    if(paused){
+      if(e.code==='Space'||e.key===' '){ e.preventDefault(); setPaused(false); }
+      else if(e.key==='r'||e.key==='R'){ e.preventDefault(); restart(); }
+      return;
+    }
+    if(e.code==='Space'||e.key===' '){ e.preventDefault(); hop(); }
+  });
+  document.getElementById('p-resume').addEventListener('click',function(){ setPaused(false); });
+  document.getElementById('p-restart').addEventListener('click',restart);
+  var quitBtn=document.getElementById('p-quit'); if(quitBtn){ quitBtn.addEventListener('click',quit); }
+  try{ history.pushState({runner:1},''); }catch(e){}
+  window.addEventListener('popstate',function(){
+    if(!paused){ setPaused(true); try{ history.pushState({runner:1},''); }catch(e){} }
+    else { quit(); }
+  });
   cv.addEventListener('mousedown',hop);
   cv.addEventListener('touchstart',function(e){ e.preventDefault(); hop(); },{passive:false});
 
@@ -135,6 +183,7 @@
   function hit(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y; }
 
   function step(){
+    if(paused){ requestAnimationFrame(step); return; }
     t++; if(alive){ speed+=0.0016; spawn(); score+=1; }
     // physics
     player.vy+=grav; player.y+=player.vy;
@@ -177,8 +226,8 @@
     // HUD live
     document.getElementById('score').textContent=score;
     if(!alive){ x.shadowBlur=0; x.fillStyle='rgba(8,6,22,.62)'; x.fillRect(0,0,W,H);
-      x.fillStyle='#fff'; x.textAlign='center'; x.font='800 30px Segoe UI'; glow('#b06cff',18); x.fillText('CRUNCH!',W/2,H/2-14);
-      x.font='600 16px Segoe UI'; x.fillStyle='#bfe6ff'; glow('#5bd0f0',10); x.fillText('Space / click to run again',W/2,H/2+18); x.textAlign='left'; glow('#000',0); }
+      x.fillStyle='#fff'; x.textAlign='center'; x.font='700 30px "Chakra Petch", "Segoe UI", system-ui, sans-serif'; glow('#b06cff',18); x.fillText('CRUNCH!',W/2,H/2-14);
+      x.font='600 16px Barlow, "Segoe UI", system-ui, sans-serif'; x.fillStyle='#bfe6ff'; glow('#5bd0f0',10); x.fillText('Space / click to run again',W/2,H/2+18); x.textAlign='left'; glow('#000',0); }
   }
   function roundRect(px,py,pw,ph,r){ x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+pw,py,px+pw,py+ph,r); x.arcTo(px+pw,py+ph,px,py+ph,r); x.arcTo(px,py+ph,px,py,r); x.arcTo(px,py,px+pw,py,r); x.closePath(); }
 
