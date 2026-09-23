@@ -7,6 +7,7 @@
 <meta name="description" content="AddSon is a free Windows app that helps you put mods and packs into your games. Easy, safe, and nothing to install.">
 <link rel="canonical" href="https://addson.gitato.net/">
 <meta name="theme-color" content="#0a0c10">
+<meta property="og:type" content="website">
 <meta property="og:title" content="AddSon - Put cool stuff in your games!">
 <meta property="og:description" content="AddSon is a free Windows app that helps you put mods and packs into your games. Easy, safe, and nothing to install.">
 <meta property="og:image" content="https://addson.gitato.net/assets/og.jpg">
@@ -103,6 +104,7 @@
      to the very top of the viewport — that was the clipping. */
   header.wrap{position:relative;z-index:1;text-align:center;
     padding-top:var(--gt-s-9);padding-bottom:var(--gt-s-5)}
+  .logo-h{margin:0;line-height:0}
   header img.logo{display:block;margin:0 auto;max-width:min(420px,82vw);height:auto;
     filter:drop-shadow(0 10px 30px color-mix(in srgb, var(--gt-sky) 38%, transparent))}
 
@@ -229,14 +231,14 @@
 <div class="deco d3"></div>
 
 <header class="wrap">
-  <img class="logo" src="./assets/addson_logo.png" alt="AddSon logo">
+  <h1 class="logo-h"><img class="logo" src="./assets/addson_logo.png" alt="AddSon"></h1>
   <p class="tagline">Put cool stuff in your games!</p>
   <p class="sub">AddSon is a Windows app that helps you put mods into your games
      — new things, new colours and new looks. It's easy, and it's made for kids.</p>
   <a class="btn-dl gt-plate" href="./AddSon-portable.zip" download>
     <svg class="gi gi--lg" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-download"></use></svg>
     <span>Get AddSon
-      <small>Free · zip file · only 0.3 MB</small>
+      <small>Free · zip file · only 0.4 MB</small>
     </span>
   </a>
   <p class="free-note">Works on Windows 11 — nothing to install.</p>
@@ -332,7 +334,8 @@
         <li>
           <svg class="gi tick" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-check-circle"></use></svg>
           <span>AddSon runs on <strong>your own computer</strong>. Nothing gets installed, and AddSon itself needs no account.
-                Only the mod browser (your NexusMods account) and the "texture from words" painter talk to the internet.</span>
+                Only three things talk to the internet: the mod browser (your NexusMods account), the "texture from words" painter,
+                and "Set up modding" the first time a game needs a mod loader.</span>
         </li>
         <li>
           <svg class="gi tick" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-check-circle"></use></svg>
@@ -349,10 +352,11 @@
      <svg class="gi heart" aria-hidden="true" focusable="false"><use href="./icons.svg#gi-heart"></use></svg>
   </p>
   <p style="margin-top:var(--gt-s-2)">For the grown-ups: 100% portable, pure PowerShell, no installation.
-     Two features use the internet: the mod browser talks to
+     Three features use the internet: the mod browser talks to
      <a href="https://www.nexusmods.com/" rel="noopener">NexusMods</a> with the account you sign in with,
-     and the "texture from words" painter sends the typed words to
-     <a href="https://pollinations.ai/" rel="noopener">Pollinations.ai</a> to draw the picture.
+     the "texture from words" painter sends the typed words to
+     <a href="https://pollinations.ai/" rel="noopener">Pollinations.ai</a> to draw the picture,
+     and the first "Set up modding" for a game that needs a mod loader downloads it (BepInEx or ACSE) from GitHub.
      Read <strong>README.txt</strong> inside the folder for details.</p>
   <p style="margin-top:var(--gt-s-2)">&copy; HilsenFar &middot; <a href="https://gitato.net/">gitato.net</a> &middot;
      <a href="https://github.com/HilsenFar" rel="noopener">github.com/HilsenFar</a></p>
